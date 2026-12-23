@@ -1,0 +1,37 @@
+{
+  "tablas": [
+    {
+      "nombre": "model.fact_ventas",
+      "descripcion": "Una fila por unidad vendida. No hay columna de cantidad: cada pieza es una fila.",
+      "columnas": {
+        "order_id": "Identificador del pedido",
+        "product_id": "Identificador del producto",
+        "fecha": "Fecha de compra, sin hora",
+        "precio": "Precio de la pieza en reales brasileños (R$)",
+        "flete": "Costo de envío de la pieza en R$"
+      }
+    },
+        {
+            "nombre": "model.fact_pedidos",
+            "descripcion": "Contiene informacion sobre el estado y detalles del pedido",
+            "columnas": {
+                "order_id": "Identificador del pedido",
+                "customer_id": "Identificador del cliente en ese pedido. Cambia en cada pedido aunque sea la misma persona: no usar para contrar clientes",
+                "cliente_unico": "Identificador de la persona real (customer_unique_id). Usar este campo para contar clientes distintos",
+                "order_status": "Estado del pedido: delivered, shipped, canceled, unavailable, invoiced, processing, created o approved",
+                "fecha": "Fecha en que se realizó el pedido",
+                "fecha_entrega_cliente": "Fecha y hora en que el pedido llego al cliente. Es NULL si el pedido no se ha entregado",
+                "fecha_entrega_estimada": "Fecha estimada de entrega del pedido",
+                "dias_entrega": "Dias entre la compra y la entrega al cliente. Es NULL si el pedido no se ha entregado",
+                "a_tiempo": "1 si llego en o antes de la fecha estimada, 0 si llego tarde, NULL si no se ha entregado. Su promedio es el % de entregas a tiempo"
+            }
+        },
+        {
+            "nombre": "model.dim_productos",
+            "descripcion": "Contiene informacion sobre los productos",
+            "columnas": {
+                "product_id": "Identificador del producto"
+            }
+        }
+    ]
+}
