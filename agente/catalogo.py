@@ -1,10 +1,15 @@
 import json
 
 
+def leer_catalogo(ruta="contexto/catalogo.json"):
+    """Lee el catálogo y lo devuelve como datos de Python."""
+    with open(ruta, encoding="utf-8") as archivo:
+        return json.load(archivo)
+
+
 def cargar_catalogo(ruta="contexto/catalogo.json"):
-    """Lee el catálogo y lo convierte en texto para el modelo."""
-    with open(ruta, encoding="utf-8") as archivo:   # abre el archivo
-        catalogo = json.load(archivo)               # lo convierte en datos de Python
+    """Convierte el catálogo en texto para el modelo."""
+    catalogo = leer_catalogo(ruta)            
 
     lineas = []                                     # aquí juntamos el texto
     for tabla in catalogo["tablas"]:                # recorre cada tabla
