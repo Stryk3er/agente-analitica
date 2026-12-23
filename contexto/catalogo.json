@@ -8,15 +8,18 @@
         "product_id": "Identificador del producto",
         "fecha": "Fecha de compra, sin hora",
         "precio": "Precio de la pieza en reales brasileños (R$)",
-        "flete": "Costo de envío de la pieza en R$"
+        "flete": "Costo de envío de la pieza en R$",
+        "customer_id": "Identificador del cliente en ese pedido; se une con model.dim_clientes",
+        "order_status": "Estado del pedido, igual que en model.fact_pedidos"
+
       }
     },
         {
             "nombre": "model.fact_pedidos",
-            "descripcion": "Contiene informacion sobre el estado y detalles del pedido",
+            "descripcion": "Una fila por pedido. Usar para entregas y clientes; para montos de venta usar model.fact_ventas",
             "columnas": {
                 "order_id": "Identificador del pedido",
-                "customer_id": "Identificador del cliente en ese pedido. Cambia en cada pedido aunque sea la misma persona: no usar para contrar clientes",
+                "customer_id": "Identificador del cliente en ese pedido. Cambia en cada pedido aunque sea la misma persona: no usar para contar clientes",
                 "cliente_unico": "Identificador de la persona real (customer_unique_id). Usar este campo para contar clientes distintos",
                 "order_status": "Estado del pedido: delivered, shipped, canceled, unavailable, invoiced, processing, created o approved",
                 "fecha": "Fecha en que se realizó el pedido",
@@ -27,10 +30,27 @@
             }
         },
         {
-            "nombre": "model.dim_productos",
-            "descripcion": "Contiene informacion sobre los productos",
+            "nombre": "model.dim_producto",
+            "descripcion": "Una fila por producto. Se une con model.fact_ventas por product_id. Los productos sin categoría tienen 'sin_categoria'; si no hay traduccion, categoria_en trae el nombre en portugués",
             "columnas": {
-                "product_id": "Identificador del producto"
+                "product_id": "Identificador del producto",
+                "categoria_pt": "Categoria del producto en portugués",
+                "categoria_en": "Categoria del producto en inglés",
+                "peso_g": "Peso del producto en gramos",
+                "largo_cm": "Largo del producto en centímetros",
+                "alto_cm": "Alto del producto en centímetros",
+                "ancho_cm": "Ancho del producto en centímetros"
+            }
+        },
+        {
+            "nombre": "model.dim_clientes",
+            "descripcion": "Una fila por customer_id. Se une con model.fact_pedidos y model.fact_ventas por customer_id.",
+            "columnas": {
+                "customer_id": "Identificador del cliente en ese pedido. Cambia en cada pedido aunque sea la misma persona: no usar para contar clientes",
+                "cliente_unico": "Identificador de la persona real (customer_unique_id). Usar este campo para contar clientes distintos",
+                "codigo_postal": "Código postal del cliente",
+                "estado": "Estado del cliente viene en siglas de dos letras, como SP o RJ",
+                "ciudad": "Ciudad del cliente"
             }
         }
     ]
