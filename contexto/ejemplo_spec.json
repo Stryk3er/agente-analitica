@@ -1,0 +1,18 @@
+{
+    "pregunta": "¿Cuantos clientes distintos compraron en 2018?",
+    "metrica": "clientes distintos",
+    "tabla": "model.fact_pedidos",
+    "calculo":"count(distinct cliente_unico)",
+    "agrupar_por": [],
+    "filtros":[
+        {
+    "columna": "order_status",
+    "operador": "!=",
+    "valor": "canceled"
+}
+    ],
+    "supuestos":[
+        "'Compraron' se tomó como haber hecho un pedido no cancelado; se excluyen los pedidos con estado canceled.",
+    "Los datos de 2018 solo llegan hasta octubre: el resultado no cubre el año completo."
+]
+}

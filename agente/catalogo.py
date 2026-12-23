@@ -13,6 +13,9 @@ def cargar_catalogo(ruta="contexto/catalogo.json"):
             lineas.append(f"  - {columna}: {descripcion}")
         lineas.append("")                           # línea en blanco entre tablas
 
+    for metrica, descripcion in catalogo["metricas"].items():
+        lineas.append(f"Métrica {metrica}: {descripcion}")
+
     return "\n".join(lineas)                        # une todo en un solo texto
 
 

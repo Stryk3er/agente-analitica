@@ -53,5 +53,18 @@
                 "ciudad": "Ciudad del cliente"
             }
         }
-    ]
+
+    ],
+
+    "metricas": {
+        "venta total": "SUM(precio) de model.fact_ventas. No incluye flete.",
+        "pedidos": "COUNT(*) de model.fact_pedidos.",
+        "mes": "Para agrupar por mes, usar el año y el mes de la columna fecha.",
+        "ticket promedio": "Venta total dividida entre COUNT(DISTINCT order_id) de model.fact_ventas, es decir, solo pedidos con productos. No usar la métrica pedidos",
+        "% a tiempo":  "AVG(a_tiempo) de model.fact_pedidos. Los NULL, pedidos no entregados, no cuentan",
+        "dias promedio de entrega": "Promedio de dias_entrega de model.fact_pedidos, excluyendo los pedidos no entregados (dias_entrega es NULL).",
+        "clientes unicos": "COUNT(DISTINCT cliente_unico) de model.fact_pedidos.",
+        "% clientes recurrentes": "Clientes únicos con mas de un pedido en model.fact_pedidos, divididos entre clientes únicos."
+    }
+    
 }
