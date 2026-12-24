@@ -7,3 +7,5 @@
 # Archivos temporales de Python
 __pycache__/
 *.pyc
+
+resultados/

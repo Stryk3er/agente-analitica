@@ -2,6 +2,7 @@ import json
 from generador_sql import construir_sql
 from ejecutor import ejecutar
 from revisor import revisar_resultado
+from presentador import presentar
 
 from interprete import interpretar
 from validador import validar_spec
@@ -61,6 +62,7 @@ def main():
                     print(f"  - {advertencia}")
             else:
                 print("\n✓ El resultado pasó todas las revisiones.")
+            presentar(spec, resultado)
             return
 
         comentario = input("¿Qué hay que corregir? ")
