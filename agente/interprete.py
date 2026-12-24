@@ -23,6 +23,8 @@ Reglas:
 4. Responde solo con el JSON, sin texto antes ni después.
 5. "agrupar_por" solo contiene nombres de columnas o "mes". Nunca condiciones como "= 2017": las condiciones van en "filtros".
 6. Toda exclusión que menciones en "supuestos" debe aparecer también en "filtros". No excluyas estados de pedido salvo que la pregunta lo pida.
+7. Si la pregunta pide un solo valor ("¿cuánto...?", "¿qué porcentaje...?", "¿cuántos...?") y no dice "por mes", "por estado" u otro desglose, "agrupar_por" debe ser [].
+8. Nunca filtres por la misma columna que usas en "calculo". Solo agrega filtros que la pregunta pida explícitamente, además del periodo.
 """
 
 

@@ -1,0 +1,41 @@
+import json
+
+from main import obtener_spec
+from generador_sql import construir_sql
+from ejecutor import ejecutar
+
+TOLERANCIA = 0.001   # diferencia máxima aceptada entre resultado y esperado
+
+
+def evaluar():
+    with open("contexto/evaluacion.json", encoding="utf-8") as archivo:
+        preguntas = json.load(archivo)["preguntas"]
+
+    aciertos = 0
+    for caso in preguntas:
+        print(f"\nPregunta: {caso['pregunta']}")
+        try:
+            spec, errores = obtener_spec(caso["pregunta"])
+            if errores:
+                print(f"  FALLÓ: especificación inválida: {errores}")
+                continue
+
+            sql, valores = construir_sql(spec)
+            resultado = ejecutar(sql, valores)
+            obtenido = float(resultado.iloc[0, -1])   # primera fila, última columna
+            esperado = float(caso["resultado_esperado"])
+
+            if len(resultado) == 1 and abs(obtenido - esperado) <= TOLERANCIA * max(1, abs(esperado)):
+                aciertos += 1
+                print(f"  OK: {obtenido}")
+            else:
+                print(f"  FALLÓ: obtuvo {obtenido} en {len(resultado)} fila(s), esperaba {esperado}")
+                print(f"  SQL: {sql}")
+        except Exception as error:
+            print(f"  FALLÓ con error: {error}")
+
+    print(f"\nResultado: {aciertos} de {len(preguntas)} preguntas correctas")
+
+
+if __name__ == "__main__":
+    evaluar()

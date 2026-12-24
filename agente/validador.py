@@ -36,6 +36,19 @@ def validar_spec(spec):
         if filtro.get("operador") not in OPERADORES:
             errores.append(f"Operador no permitido: '{filtro.get('operador')}'")
 
+        # 5. No filtrar por la misma columna que se mide
+    for filtro in spec["filtros"]:
+        if filtro.get("columna") and filtro["columna"] in spec["calculo"]:
+            errores.append(
+                f"No filtres por '{filtro['columna']}': es la columna que se está midiendo y alteraría el resultado"
+            )
+
+    # 6. No agrupar si la pregunta no pide un desglose
+    pregunta = spec["pregunta"].lower()
+    pide_desglose = any(palabra in pregunta for palabra in [" por ", "mensual", "cada "])
+    if spec["agrupar_por"] and not pide_desglose:
+        errores.append("La pregunta pide un solo valor: 'agrupar_por' debe ser []")
+
     return errores
 
 
