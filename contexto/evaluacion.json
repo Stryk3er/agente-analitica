@@ -11,6 +11,19 @@
   "sql_esperado": "SELECT COUNT(DISTINCT cliente_unico) AS clientes_distintos FROM model.fact_pedidos WHERE order_status != 'canceled' AND fecha >= '2018-01-01' AND fecha < '2019-01-01'",
   "resultado_esperado": 52473,
   "nota": "Excluye cancelados. Filtrar fechas con >= y <, no con YEAR(fecha), para que SQL Server pueda usar índices."
+},
+{
+  "pregunta": "¿Cuánto vendimos en 2017?",
+  "sql_esperado": "SELECT SUM(precio) AS venta_total FROM model.fact_ventas WHERE fecha >= '2017-01-01' AND fecha < '2018-01-01'",
+  "resultado_esperado": 6155806.98,
+  "nota": "Venta total es solo precio, sin flete."
+},
+{
+  "pregunta": "¿Cuánto vendimos por mes en 2017?",
+  "sql_esperado": "SELECT YEAR(fecha) AS anio, MONTH(fecha) AS mes, SUM(precio) AS venta_total FROM model.fact_ventas WHERE fecha >= '2017-01-01' AND fecha < '2018-01-01' GROUP BY YEAR(fecha), MONTH(fecha) ORDER BY YEAR(fecha), MONTH(fecha)",
+  "filas_esperadas": 12,
+  "resultado_esperado": 6155806.98,
+  "nota": "Con desglose: se revisa el número de filas y que la suma de la columna dé el total del año."
 }
   ]
 }

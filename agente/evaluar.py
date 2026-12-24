@@ -22,10 +22,11 @@ def evaluar():
 
             sql, valores = construir_sql(spec)
             resultado = ejecutar(sql, valores)
-            obtenido = float(resultado.iloc[0, -1])   # primera fila, última columna
+            filas_esperadas = caso.get("filas_esperadas", 1)
+            obtenido = float(resultado.iloc[:, -1].sum())   # suma de la última columna
             esperado = float(caso["resultado_esperado"])
 
-            if len(resultado) == 1 and abs(obtenido - esperado) <= TOLERANCIA * max(1, abs(esperado)):
+            if len(resultado) == filas_esperadas and abs(obtenido - esperado) <= TOLERANCIA * max(1, abs(esperado)):
                 aciertos += 1
                 print(f"  OK: {obtenido}")
             else:
