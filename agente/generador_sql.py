@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -23,6 +24,10 @@ def construir_where(filtros):
         return "", {}
     return "WHERE " + " AND ".join(condiciones), valores
 
+def normalizar_calculo(calculo):
+    """Convierte AVG(columna) en AVG(CAST(columna AS float)) para no perder decimales."""
+    return re.sub(r"AVG\((\w+)\)", r"AVG(CAST(\1 AS float))", calculo, flags=re.IGNORECASE)
+
 def construir_sql(spec):
     """Arma la consulta completa a partir de la especificación."""
     columnas_grupo = []      # lo que va en el SELECT y en el GROUP BY
@@ -33,7 +38,7 @@ def construir_sql(spec):
             columnas_grupo.append(grupo)
 
     alias = spec["metrica"].replace(" ", "_").replace("%", "pct")
-    select = ", ".join(columnas_grupo + [f"{spec['calculo']} AS {alias}"])
+    select = ", ".join(columnas_grupo + [f"{normalizar_calculo(spec['calculo'])} AS {alias}"])
     where, valores = construir_where(spec["filtros"])
 
     sql = f"SELECT {select} FROM {spec['tabla']} {where}"

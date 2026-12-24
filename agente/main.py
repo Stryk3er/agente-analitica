@@ -1,4 +1,6 @@
 import json
+from generador_sql import construir_sql
+from ejecutor import ejecutar
 
 from interprete import interpretar
 from validador import validar_spec
@@ -43,7 +45,12 @@ def main():
         mostrar(spec)
         respuesta = input("\n¿Confirmas esta especificación? (s/n) ")
         if respuesta.strip().lower() == "s":
-            print("Confirmada. (Aquí entrará el agente 2.)")
+            sql, valores = construir_sql(spec)
+            print("\nSQL generado:")
+            print(sql)
+            print("Valores:", valores)
+            print("\nResultado:")
+            print(ejecutar(sql, valores))
             return
 
         comentario = input("¿Qué hay que corregir? ")
