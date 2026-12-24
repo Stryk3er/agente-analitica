@@ -5,6 +5,12 @@
       "sql_esperado": "SELECT AVG(CAST(a_tiempo AS float)) AS pct_a_tiempo FROM model.fact_pedidos WHERE fecha >= '2017-01-01' AND fecha < '2018-01-01'",
       "resultado_esperado": 0.9337,
       "nota": "AVG de una columna int devuelve un entero en SQL Server: hay que convertir a float."
-    }
+    },
+    {
+  "pregunta": "¿Cuántos clientes distintos compraron en 2018?",
+  "sql_esperado": "SELECT COUNT(DISTINCT cliente_unico) AS clientes_distintos FROM model.fact_pedidos WHERE order_status != 'canceled' AND fecha >= '2018-01-01' AND fecha < '2019-01-01'",
+  "resultado_esperado": 52473,
+  "nota": "Excluye cancelados. Filtrar fechas con >= y <, no con YEAR(fecha), para que SQL Server pueda usar índices."
+}
   ]
 }
