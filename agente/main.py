@@ -1,6 +1,7 @@
 import json
 from generador_sql import construir_sql
 from ejecutor import ejecutar
+from revisor import revisar_resultado
 
 from interprete import interpretar
 from validador import validar_spec
@@ -49,8 +50,17 @@ def main():
             print("\nSQL generado:")
             print(sql)
             print("Valores:", valores)
+            resultado = ejecutar(sql, valores)
             print("\nResultado:")
-            print(ejecutar(sql, valores))
+            print(resultado)
+
+            advertencias = revisar_resultado(spec, resultado)
+            if advertencias:
+                print("\n⚠ Advertencias sobre el resultado:")
+                for advertencia in advertencias:
+                    print(f"  - {advertencia}")
+            else:
+                print("\n✓ El resultado pasó todas las revisiones.")
             return
 
         comentario = input("¿Qué hay que corregir? ")
