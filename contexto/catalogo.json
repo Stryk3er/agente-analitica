@@ -3,6 +3,7 @@
     {
       "nombre": "model.fact_ventas",
       "descripcion": "Una fila por unidad vendida. No hay columna de cantidad: cada pieza es una fila.",
+      "columna_fecha": "fecha",
       "columnas": {
         "order_id": "Identificador del pedido",
         "product_id": "Identificador del producto",
@@ -11,12 +12,12 @@
         "flete": "Costo de envío de la pieza en R$",
         "customer_id": "Identificador del cliente en ese pedido; se une con model.dim_clientes",
         "order_status": "Estado del pedido, igual que en model.fact_pedidos"
-
       }
     },
         {
             "nombre": "model.fact_pedidos",
             "descripcion": "Una fila por pedido. Usar para entregas y clientes; para montos de venta usar model.fact_ventas",
+            "columna_fecha": "fecha",
             "columnas": {
                 "order_id": "Identificador del pedido",
                 "customer_id": "Identificador del cliente en ese pedido. Cambia en cada pedido aunque sea la misma persona: no usar para contar clientes",

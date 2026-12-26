@@ -64,7 +64,9 @@ La IA solo interviene en el primer paso. Todo lo que puede calcularse o revisars
 
 ## Decisiones de diseño
 
-- **Independiente del proveedor.** Usa la librería `openai` con una API compatible con OpenAI, que ofrecen Ollama, OpenAI, Azure OpenAI y otros. Cambiar de modelo es cambiar el `.env`. Con Ollama, el sistema corre **en local, sin enviar datos a la nube**.
+- **Independiente del proveedor.** El agente habla con el modelo por HTTP estándar (`httpx`), usando la API compatible con OpenAI que ofrecen Ollama, OpenAI, Azure OpenAI, vLLM y otros. No usa el SDK de ningún proveedor: toda la conexión vive en `agente/llm.py`. Cambiar de modelo es cambiar el `.env`. Con Ollama, el sistema corre **en local, sin enviar datos a la nube**.
+- **Sin dependencias compiladas para hablar con el modelo.** La primera versión usaba LiteLLM y después la librería `openai`; en Windows, el Control de aplicaciones bloqueó las DLL compiladas de ambas (`_rust` y `jiter`). Con `httpx`, escrito solo en Python, el agente corre también en equipos con políticas de seguridad estrictas, sin tener que relajarlas.
+- **Nada del negocio escrito en el código.** Al preparar la prueba con otra base apareció una suposición escondida: el generador usaba la columna `fecha` de Olist para agrupar por mes. Ahora cada tabla indica su `columna_fecha` en el catálogo.
 - **La IA no escribe el SQL.** Al principio el modelo generaba la consulta, pero cambiaba los filtros por su cuenta (por ejemplo, `YEAR(fecha) = 2018` en lugar del rango confirmado) e ignoraba reglas. Ahora el código arma el SQL a partir de la especificación: lo que el usuario confirma es exactamente lo que se ejecuta.
 - **Lo importante se revisa en código, no se pide en el prompt.** Con un modelo de 7B, agregar reglas al texto tenía un límite. El validador rechaza filtros sobre la columna que se mide, agrupaciones que la pregunta no pidió, tablas o columnas inexistentes y operadores no permitidos.
 - **El contexto importa más que el código.** La mayoría de las mejoras vinieron del catálogo: al definir las métricas de negocio (por ejemplo, que la venta total no incluye flete), el modelo dejó de inventar definiciones.
@@ -98,6 +100,7 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
 │   ├── revisor.py         Agente 3: revisa el resultado
 │   ├── presentador.py     Agente 4: resumen, gráfica y CSV
 │   ├── catalogo.py        Lee el catálogo
+│   ├── llm.py             Única conexión con el modelo (HTTP)
 │   └── evaluar.py         Corre el conjunto de evaluación
 ├── contexto/
 │   ├── catalogo.json      Tablas, columnas y métricas del negocio
@@ -116,7 +119,7 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
    pip install -r requirements.txt
    ```
 
-2. Copia `.env.ejemplo` como `.env` y ajusta la conexión y el modelo.
+2. Copia `.env.ejemplo` como `.env` y ajusta la conexión y el modelo. Con un modelo local en CPU, la primera respuesta puede tardar minutos; el tiempo de espera se ajusta con `LLM_TIMEOUT`.
 3. Si usas un modelo local, instala [Ollama](https://ollama.com) y descarga el modelo: `ollama pull qwen2.5:7b`.
 4. Ejecuta desde la raíz del proyecto:
 
@@ -130,7 +133,7 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
 El código no cambia. Hay que:
 
 1. Cambiar `DB_URL` en el `.env`.
-2. Escribir `contexto/catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base.
+2. Escribir `contexto/catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base. Cada tabla con fecha indica cuál es en `columna_fecha`, para poder agrupar por mes.
 3. Escribir un ejemplo de especificación y algunas preguntas de evaluación con resultado comprobado.
 
 ## Limitaciones y siguientes pasos
@@ -142,7 +145,7 @@ El código no cambia. Hay que:
 
 ## Herramientas
 
-Python, SQLAlchemy + pyodbc, pandas, openai (API compatible con OpenAI), Ollama con `qwen2.5:7b`, Plotly y SQL Server.
+Python, SQLAlchemy + pyodbc, pandas, httpx (API compatible con OpenAI), Ollama con `qwen2.5:7b`, Plotly y SQL Server.
 
 ---
 

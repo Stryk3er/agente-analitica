@@ -2,8 +2,8 @@ import json
 import os
 import re
 
-from dotenv import load_dotenv
-from openai import OpenAI
+from catalogo import leer_catalogo
+from llm import preguntar_json
 
 from catalogo import cargar_catalogo
 
@@ -28,15 +28,25 @@ def normalizar_calculo(calculo):
     """Convierte AVG(columna) en AVG(CAST(columna AS float)) para no perder decimales."""
     return re.sub(r"AVG\((\w+)\)", r"AVG(CAST(\1 AS float))", calculo, flags=re.IGNORECASE)
 
+def obtener_columna_fecha(tabla):
+    """Devuelve la columna de fecha que el catálogo indica para la tabla."""
+    catalogo = leer_catalogo()
+    for t in catalogo["tablas"]:
+        if t["nombre"] == tabla:
+            return t.get("columna_fecha")
+    return None
+
 def construir_sql(spec):
     """Arma la consulta completa a partir de la especificación."""
     columnas_grupo = []      # lo que va en el SELECT y en el GROUP BY
     for grupo in spec["agrupar_por"]:
         if grupo == "mes":
-            columnas_grupo += ["YEAR(fecha) AS anio", "MONTH(fecha) AS mes"]
+            fecha = obtener_columna_fecha(spec["tabla"])
+            if fecha is None:
+                raise ValueError(f"La tabla {spec['tabla']} no tiene columna_fecha en el catálogo")
+            columnas_grupo += [f"YEAR({fecha}) AS anio", f"MONTH({fecha}) AS mes"]
         else:
             columnas_grupo.append(grupo)
-
     alias = spec["metrica"].replace(" ", "_").replace("%", "pct")
     select = ", ".join(columnas_grupo + [f"{normalizar_calculo(spec['calculo'])} AS {alias}"])
     where, valores = construir_where(spec["filtros"])
@@ -49,13 +59,6 @@ def construir_sql(spec):
         sql += " ORDER BY " + ", ".join(expresiones)
 
     return sql, valores
-
-load_dotenv()
-
-cliente = OpenAI(
-    base_url=os.getenv("LLM_BASE_URL"),
-    api_key=os.getenv("LLM_API_KEY"),
-)
 
 DIALECTO = os.getenv("SQL_DIALECTO", "SQL Server (T-SQL)")
 
@@ -77,17 +80,7 @@ def generar_sql(spec):
     """Convierte una especificación confirmada en una consulta SQL (texto)."""
     instrucciones = REGLAS + "\nCatálogo de datos:\n" + cargar_catalogo()
 
-    respuesta = cliente.chat.completions.create(
-        model=os.getenv("LLM_MODEL"),
-        messages=[
-            {"role": "system", "content": instrucciones},
-            {"role": "user", "content": json.dumps(spec, ensure_ascii=False)},
-        ],
-        response_format={"type": "json_object"},
-        temperature=0,
-    )
-
-    return json.loads(respuesta.choices[0].message.content)["sql"]
+    return preguntar_json(instrucciones, json.dumps(spec, ensure_ascii=False))["sql"]
 
 
 if __name__ == "__main__":

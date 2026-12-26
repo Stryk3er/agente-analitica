@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from catalogo import cargar_catalogo
+from llm import preguntar_json
 
 load_dotenv()
 
@@ -39,17 +40,7 @@ def interpretar(pregunta):
         + "\nEjemplo de una especificación correcta:\n" + ejemplo
     )
 
-    respuesta = cliente.chat.completions.create(
-        model=os.getenv("LLM_MODEL"),
-        messages=[
-            {"role": "system", "content": instrucciones},
-            {"role": "user", "content": pregunta},
-        ],
-        response_format={"type": "json_object"},   # pide que responda en JSON
-        temperature=0,                             # respuestas consistentes, sin creatividad
-    )
-
-    return json.loads(respuesta.choices[0].message.content)
+    return preguntar_json(instrucciones, pregunta)
 
 
 if __name__ == "__main__":
