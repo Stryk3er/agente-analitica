@@ -1,0 +1,30 @@
+{
+  "tablas": [
+    {
+      "nombre": "Sales.SalesOrderHeader",
+      "descripcion": "Una fila por pedido de venta. Montos en dólares.",
+      "columna_fecha": "OrderDate",
+      "columnas": {
+        "SalesOrderID": "Identificador del pedido",
+        "OrderDate": "Fecha de compra",
+        "Status": "Todos los pedidos tienen 5, que significa enviado: no filtrar por esta columna",
+        "OnlineOrderFlag": "1 si el cliente compró en línea, 0 si la venta la hizo un vendedor",
+        "CustomerID": "Identificador del cliente. Usar para contar clientes distintos",
+        "SalesPersonID": "Vendedor que hizo la venta; es NULL en las compras en línea",
+        "TerritoryID": "Territorio de venta, como número",
+        "SubTotal": "Venta sin impuestos ni flete",
+        "TaxAmt": "Impuestos del pedido",
+        "Freight": "Flete del pedido",
+        "TotalDue": "Total cobrado: SubTotal + TaxAmt + Freight"
+      }
+    }
+  ],
+  "metricas": {
+    "venta total": "SUM(SubTotal) de Sales.SalesOrderHeader. No incluye impuestos ni flete",
+    "pedidos": "COUNT(*) de Sales.SalesOrderHeader",
+    "mes": "Para agrupar por mes, usar el año y el mes de OrderDate",
+    "ticket promedio": "Venta total dividida entre pedidos",
+    "clientes unicos": "COUNT(DISTINCT CustomerID) de Sales.SalesOrderHeader",
+    "% pedidos en linea": "AVG(OnlineOrderFlag) de Sales.SalesOrderHeader"
+  }
+}

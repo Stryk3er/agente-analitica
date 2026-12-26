@@ -4,7 +4,7 @@ Sistema de agentes en Python que responde preguntas de negocio sobre una base de
 
 Está diseñado para **no depender de un proveedor de IA ni de una base de datos específicos**: el proveedor, el modelo y la conexión se configuran en un archivo `.env`, y el conocimiento del negocio vive en un catálogo JSON. El código no cambia entre organizaciones.
 
-> Proyecto personal. Se probó con la base del proyecto [Olist: de SQL a Power BI](https://github.com/Stryk3er/Olist-ecommerce-analysis), un e-commerce brasileño con datos públicos de Kaggle.
+> Proyecto personal. Se probó con **dos bases distintas sin cambiar el código**: la del proyecto [Olist: de SQL a Power BI](https://github.com/Stryk3er/Olist-ecommerce-analysis), un e-commerce brasileño con datos públicos de Kaggle, y AdventureWorks2022, la base de ejemplo de Microsoft de una empresa de bicicletas.
 
 ## Ejemplo
 
@@ -88,6 +88,26 @@ La IA solo interviene en el primer paso. Todo lo que puede calcularse o revisars
 
 La evaluación también encontró un error real: en SQL Server, `AVG` sobre una columna entera devuelve un entero, así que el porcentaje salía 0. El generador convierte esos promedios a `float`.
 
+### Prueba con una segunda base: AdventureWorks
+
+Para comprobar que el agente no depende de Olist, se usó con AdventureWorks2022: otro negocio, nombres de columnas en inglés y con mayúsculas, montos en tipo `MONEY` y un porcentaje sobre una columna `BIT`.
+
+| Pregunta | Tipo | Resultado esperado |
+|---|---|---|
+| ¿Cuánto vendimos en 2013? | Suma | 43,622,479.05 |
+| ¿Cuántos clientes distintos compraron en 2013? | Conteo de distintos | 11,095 |
+| ¿Qué porcentaje de pedidos fue en línea en 2013? | Porcentaje sobre `BIT` | 0.8873 |
+| ¿Cuánto vendimos por mes en 2013? | Suma con desglose | 12 filas, total 43,622,479.05 |
+
+**Resultado: 4 de 4 al primer intento**, cambiando solo el `.env` y la carpeta de contexto. El catálogo partió de un borrador generado por `agente/generar_catalogo.py`.
+
+Preparar la prueba sirvió más que el resultado. Antes de correrla aparecieron suposiciones escondidas que se corrigieron:
+
+- El generador tenía escrita la columna `fecha` de Olist; ahora la lee del catálogo (`columna_fecha`).
+- Las rutas del contexto estaban fijas; ahora cada base tiene su carpeta.
+- El script sugirió `ModifiedDate` como fecha de `SalesOrderDetail`, una columna de auditoría y no de compra. Por eso el borrador se revisa a mano: una regla automática no sabe qué significa cada columna.
+- En Olist, `customer_id` cambia en cada pedido; en AdventureWorks, `CustomerID` sí identifica a la persona. El catálogo de cada base lo dice, y el modelo contó bien en las dos.
+
 ## Estructura
 
 ```
@@ -101,12 +121,14 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
 │   ├── presentador.py     Agente 4: resumen, gráfica y CSV
 │   ├── catalogo.py        Lee el catálogo
 │   ├── llm.py             Única conexión con el modelo (HTTP)
-│   └── evaluar.py         Corre el conjunto de evaluación
+│   ├── evaluar.py         Corre el conjunto de evaluación
+│   └── generar_catalogo.py  Genera el borrador del catálogo leyendo la base
 ├── contexto/
-│   └── olist/             Una carpeta por base de datos
-│       ├── catalogo.json      Tablas, columnas y métricas del negocio
-│       ├── ejemplo_spec.json  Ejemplo de especificación correcta
-│       └── evaluacion.json    Preguntas con SQL y resultado esperados
+│   ├── olist/             Una carpeta por base de datos
+│   │   ├── catalogo.json      Tablas, columnas y métricas del negocio
+│   │   ├── ejemplo_spec.json  Ejemplo de especificación correcta
+│   │   └── evaluacion.json    Preguntas con SQL y resultado esperados
+│   └── adventureworks/    Segunda base de prueba, misma estructura
 └── .env.ejemplo           Plantilla de configuración
 ```
 
@@ -135,15 +157,22 @@ El código no cambia. Cada base tiene su propia carpeta dentro de `contexto/`, y
 
 1. Crear una carpeta, por ejemplo `contexto/mi_base/`, y apuntar a ella con `CONTEXTO` en el `.env`.
 2. Cambiar `DB_URL` en el `.env`.
-3. Escribir `catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base. Cada tabla con fecha indica cuál es en `columna_fecha`, para poder agrupar por mes.
-4. Escribir `ejemplo_spec.json` y algunas preguntas de evaluación con resultado comprobado en `evaluacion.json`.
+3. Generar un borrador del catálogo con las tablas que interesan:
+
+   ```bash
+   python agente/generar_catalogo.py Esquema.Tabla Esquema.Tabla
+   ```
+
+   Crea `catalogo_borrador.json` con columnas y tipos, y sugiere la `columna_fecha`.
+4. Completar el borrador como `catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base. Cada tabla con fecha indica cuál es en `columna_fecha`, para poder agrupar por mes.
+5. Escribir `ejemplo_spec.json` y algunas preguntas de evaluación con resultado comprobado en `evaluacion.json`.
 
 ## Limitaciones y siguientes pasos
 
 - La especificación cubre una métrica por pregunta sobre una sola tabla; preguntas que requieran unir tablas aún no se pueden expresar.
 - La detección de "pregunta con desglose" es una regla de palabras clave y puede fallar con redacciones poco comunes.
 - El conjunto de evaluación es pequeño; el siguiente paso es ampliarlo.
-- Próxima prueba: usar el agente con otra base (AdventureWorks) sin cambiar el código, y un script que genere el borrador del catálogo leyendo la base.
+- La fecha de compra está en una tabla y el detalle por producto en otra: sin uniones, no se pueden pedir ventas por producto en un año.
 
 ## Herramientas
 

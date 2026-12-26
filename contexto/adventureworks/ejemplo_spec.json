@@ -1,0 +1,15 @@
+{
+  "pregunta": "¿Cuántos pedidos hubo en 2012?",
+  "metrica": "pedidos",
+  "tabla": "Sales.SalesOrderHeader",
+  "calculo": "COUNT(*)",
+  "agrupar_por": [],
+  "filtros": [
+    {"columna": "OrderDate", "operador": ">=", "valor": "2012-01-01"},
+    {"columna": "OrderDate", "operador": "<", "valor": "2013-01-01"}
+  ],
+  "supuestos": [
+    "El periodo es el año calendario 2012 completo.",
+    "Se cuentan todos los pedidos, sin filtrar por estado."
+  ]
+}

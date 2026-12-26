@@ -1,0 +1,26 @@
+{
+  "preguntas": [
+    {
+      "pregunta": "¿Cuánto vendimos en 2013?",
+      "sql_esperado": "SELECT SUM(SubTotal) FROM Sales.SalesOrderHeader WHERE OrderDate >= '2013-01-01' AND OrderDate < '2014-01-01'",
+      "resultado_esperado": 43622479.0537
+    },
+    {
+      "pregunta": "¿Cuántos clientes distintos compraron en 2013?",
+      "sql_esperado": "SELECT COUNT(DISTINCT CustomerID) FROM Sales.SalesOrderHeader WHERE OrderDate >= '2013-01-01' AND OrderDate < '2014-01-01'",
+      "resultado_esperado": 11095
+    },
+    {
+      "pregunta": "¿Qué porcentaje de pedidos fue en línea en 2013?",
+      "sql_esperado": "SELECT AVG(CAST(OnlineOrderFlag AS float)) FROM Sales.SalesOrderHeader WHERE OrderDate >= '2013-01-01' AND OrderDate < '2014-01-01'",
+      "resultado_esperado": 0.887321957410802,
+      "nota": "OnlineOrderFlag es BIT: AVG directo da error, hay que convertir a float"
+    },
+    {
+      "pregunta": "¿Cuánto vendimos por mes en 2013?",
+      "sql_esperado": "SELECT YEAR(OrderDate) AS anio, MONTH(OrderDate) AS mes, SUM(SubTotal) AS venta FROM Sales.SalesOrderHeader WHERE OrderDate >= '2013-01-01' AND OrderDate < '2014-01-01' GROUP BY YEAR(OrderDate), MONTH(OrderDate) ORDER BY YEAR(OrderDate), MONTH(OrderDate)",
+      "filas_esperadas": 12,
+      "resultado_esperado": 43622479.0537
+    }
+  ]
+}

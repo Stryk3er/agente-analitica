@@ -1,0 +1,56 @@
+{
+  "tablas": [
+    {
+      "nombre": "Sales.SalesOrderHeader",
+      "descripcion": "PENDIENTE",
+      "columna_fecha": "OrderDate",
+      "columnas": {
+        "SalesOrderID": "PENDIENTE (INTEGER)",
+        "RevisionNumber": "PENDIENTE (TINYINT)",
+        "OrderDate": "PENDIENTE (DATETIME)",
+        "DueDate": "PENDIENTE (DATETIME)",
+        "ShipDate": "PENDIENTE (DATETIME)",
+        "Status": "PENDIENTE (TINYINT)",
+        "OnlineOrderFlag": "PENDIENTE (BIT)",
+        "SalesOrderNumber": "PENDIENTE (NVARCHAR(25))",
+        "PurchaseOrderNumber": "PENDIENTE (NVARCHAR(25))",
+        "AccountNumber": "PENDIENTE (NVARCHAR(15))",
+        "CustomerID": "PENDIENTE (INTEGER)",
+        "SalesPersonID": "PENDIENTE (INTEGER)",
+        "TerritoryID": "PENDIENTE (INTEGER)",
+        "BillToAddressID": "PENDIENTE (INTEGER)",
+        "ShipToAddressID": "PENDIENTE (INTEGER)",
+        "ShipMethodID": "PENDIENTE (INTEGER)",
+        "CreditCardID": "PENDIENTE (INTEGER)",
+        "CreditCardApprovalCode": "PENDIENTE (VARCHAR(15))",
+        "CurrencyRateID": "PENDIENTE (INTEGER)",
+        "SubTotal": "PENDIENTE (MONEY)",
+        "TaxAmt": "PENDIENTE (MONEY)",
+        "Freight": "PENDIENTE (MONEY)",
+        "TotalDue": "PENDIENTE (MONEY)",
+        "Comment": "PENDIENTE (NVARCHAR(128))",
+        "rowguid": "PENDIENTE (UNIQUEIDENTIFIER)",
+        "ModifiedDate": "PENDIENTE (DATETIME)"
+      }
+    },
+    {
+      "nombre": "Sales.SalesOrderDetail",
+      "descripcion": "PENDIENTE",
+      "columna_fecha": "ModifiedDate",
+      "columnas": {
+        "SalesOrderID": "PENDIENTE (INTEGER)",
+        "SalesOrderDetailID": "PENDIENTE (INTEGER)",
+        "CarrierTrackingNumber": "PENDIENTE (NVARCHAR(25))",
+        "OrderQty": "PENDIENTE (SMALLINT)",
+        "ProductID": "PENDIENTE (INTEGER)",
+        "SpecialOfferID": "PENDIENTE (INTEGER)",
+        "UnitPrice": "PENDIENTE (MONEY)",
+        "UnitPriceDiscount": "PENDIENTE (MONEY)",
+        "LineTotal": "PENDIENTE (NUMERIC(38, 6))",
+        "rowguid": "PENDIENTE (UNIQUEIDENTIFIER)",
+        "ModifiedDate": "PENDIENTE (DATETIME)"
+      }
+    }
+  ],
+  "metricas": {}
+}
