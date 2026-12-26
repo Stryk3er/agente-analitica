@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from catalogo import cargar_catalogo
+from catalogo import cargar_catalogo, ruta_contexto
 from llm import preguntar_json
 
 load_dotenv()
@@ -31,7 +31,7 @@ Reglas:
 
 def interpretar(pregunta):
     """Convierte una pregunta en una especificación (diccionario de Python)."""
-    with open("contexto/ejemplo_spec.json", encoding="utf-8") as archivo:
+    with open(ruta_contexto("ejemplo_spec.json"), encoding="utf-8") as archivo:
         ejemplo = archivo.read()
 
     instrucciones = (

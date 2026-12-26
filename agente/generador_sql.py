@@ -2,7 +2,7 @@ import json
 import os
 import re
 
-from catalogo import leer_catalogo
+from catalogo import leer_catalogo, ruta_contexto
 from llm import preguntar_json
 
 from catalogo import cargar_catalogo

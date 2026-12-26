@@ -1,15 +1,28 @@
 import json
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
-def leer_catalogo(ruta="contexto/catalogo.json"):
+def ruta_contexto(archivo):
+    """Arma la ruta de un archivo de contexto según la carpeta indicada en CONTEXTO."""
+    carpeta = os.getenv("CONTEXTO", "contexto")
+    return os.path.join(carpeta, archivo)
+
+
+def leer_catalogo(ruta=None):
     """Lee el catálogo y lo devuelve como datos de Python."""
+    if ruta is None:
+        ruta = ruta_contexto("catalogo.json")
     with open(ruta, encoding="utf-8") as archivo:
         return json.load(archivo)
 
 
-def cargar_catalogo(ruta="contexto/catalogo.json"):
+def cargar_catalogo(ruta=None):
     """Convierte el catálogo en texto para el modelo."""
-    catalogo = leer_catalogo(ruta)            
+    catalogo = leer_catalogo(ruta)
 
     lineas = []                                     # aquí juntamos el texto
     for tabla in catalogo["tablas"]:                # recorre cada tabla

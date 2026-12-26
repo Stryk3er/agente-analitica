@@ -103,9 +103,10 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
 │   ├── llm.py             Única conexión con el modelo (HTTP)
 │   └── evaluar.py         Corre el conjunto de evaluación
 ├── contexto/
-│   ├── catalogo.json      Tablas, columnas y métricas del negocio
-│   ├── ejemplo_spec.json  Ejemplo de especificación correcta
-│   └── evaluacion.json    Preguntas con SQL y resultado esperados
+│   └── olist/             Una carpeta por base de datos
+│       ├── catalogo.json      Tablas, columnas y métricas del negocio
+│       ├── ejemplo_spec.json  Ejemplo de especificación correcta
+│       └── evaluacion.json    Preguntas con SQL y resultado esperados
 └── .env.ejemplo           Plantilla de configuración
 ```
 
@@ -130,11 +131,12 @@ La evaluación también encontró un error real: en SQL Server, `AVG` sobre una 
 
 ## Usarlo con otra base de datos
 
-El código no cambia. Hay que:
+El código no cambia. Cada base tiene su propia carpeta dentro de `contexto/`, y el `.env` indica cuál usar. Hay que:
 
-1. Cambiar `DB_URL` en el `.env`.
-2. Escribir `contexto/catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base. Cada tabla con fecha indica cuál es en `columna_fecha`, para poder agrupar por mes.
-3. Escribir un ejemplo de especificación y algunas preguntas de evaluación con resultado comprobado.
+1. Crear una carpeta, por ejemplo `contexto/mi_base/`, y apuntar a ella con `CONTEXTO` en el `.env`.
+2. Cambiar `DB_URL` en el `.env`.
+3. Escribir `catalogo.json` con las tablas, columnas y métricas de ese negocio. Las descripciones deben decir qué valores tiene cada columna y cuándo **no** usarla; los nombres deben ser idénticos a los de la base. Cada tabla con fecha indica cuál es en `columna_fecha`, para poder agrupar por mes.
+4. Escribir `ejemplo_spec.json` y algunas preguntas de evaluación con resultado comprobado en `evaluacion.json`.
 
 ## Limitaciones y siguientes pasos
 

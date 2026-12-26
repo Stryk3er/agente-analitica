@@ -17,9 +17,10 @@ def ejecutar(sql, valores):
 
 if __name__ == "__main__":
     import json
+    from catalogo import ruta_contexto
     from generador_sql import construir_sql
 
-    with open("contexto/ejemplo_spec.json", encoding="utf-8") as archivo:
+    with open(ruta_contexto("ejemplo_spec.json"), encoding="utf-8") as archivo:
         spec = json.load(archivo)
     sql, valores = construir_sql(spec)
     print(ejecutar(sql, valores))

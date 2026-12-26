@@ -3,12 +3,14 @@ import json
 from main import obtener_spec
 from generador_sql import construir_sql
 from ejecutor import ejecutar
+from catalogo import ruta_contexto
 
 TOLERANCIA = 0.001   # diferencia máxima aceptada entre resultado y esperado
 
 
 def evaluar():
-    with open("contexto/evaluacion.json", encoding="utf-8") as archivo:
+    ruta = ruta_contexto("evaluacion.json")
+    with open(ruta, encoding="utf-8") as archivo:
         preguntas = json.load(archivo)["preguntas"]
 
     aciertos = 0
